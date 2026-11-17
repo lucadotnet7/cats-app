@@ -1,0 +1,48 @@
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { CreateCatDto } from './dto/create-cat.dto.js';
+import { UpdateCatDto } from './dto/update-cat.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Cat } from './entities/cat.entity.js';
+import { QueryFailedError, Repository, UpdateResult } from 'typeorm';
+
+@Injectable()
+export class CatsService {
+  constructor(
+    @InjectRepository(Cat) private readonly repository: Repository<Cat>,
+  ) {}
+
+  async create(createCatDto: CreateCatDto): Promise<Cat | undefined> {
+    const cat = this.repository.create(createCatDto);
+
+    try {
+      return await this.repository.save(cat);
+    } catch (error) {
+      if (error instanceof QueryFailedError) {
+        const driverError = error.driverError as {
+          code?: string;
+          detail?: string;
+        };
+        throw new InternalServerErrorException(driverError);
+      }
+    }
+  }
+
+  async findAll(): Promise<Cat[]> {
+    return await this.repository.find();
+  }
+
+  async findOne(id: number): Promise<Cat | null> {
+    return await this.repository.findOneBy({ id });
+  }
+
+  async update(id: number, updateCatDto: UpdateCatDto): Promise<UpdateResult> {
+    return await this.repository.update({ id }, updateCatDto);
+  }
+
+  async remove(id: number): Promise<UpdateResult> {
+    // Se le pasa el id
+    return await this.repository.softDelete({ id });
+    // Se le pasa la instancia
+    // return await this.repository.softRemove({id});
+  }
+}
