@@ -1,4 +1,5 @@
 import {
+  IsIn,
   IsInt,
   IsOptional,
   IsPositive,
@@ -15,7 +16,7 @@ export class CreateCatDto {
   @IsPositive()
   age: number;
 
-  @IsString()
-  @IsOptional()
-  breed?: string;
+  @IsInt()
+  @IsPositive()
+  breedId: number;
 }

@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { CatsModule } from './cats/cats.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { BreedsModule } from './breeds/breeds.module.js';
 
 @Module({
   imports: [
-    CatsModule,
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: 'localhost',
@@ -15,6 +15,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       autoLoadEntities: true,
       synchronize: true,
     }),
+    CatsModule,
+    BreedsModule,
   ],
   controllers: [],
   providers: [],
