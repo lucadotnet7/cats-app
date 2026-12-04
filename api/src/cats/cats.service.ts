@@ -8,7 +8,6 @@ import { UpdateCatDto } from './dto/update-cat.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Cat } from './entities/cat.entity.js';
 import { QueryFailedError, Repository, UpdateResult } from 'typeorm';
-import { Breed } from '../breeds/entities/breed.entity.js';
 import { BreedsService } from '../breeds/breeds.service.js';
 
 @Injectable()

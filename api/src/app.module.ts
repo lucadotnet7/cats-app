@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { CatsModule } from './cats/cats.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BreedsModule } from './breeds/breeds.module.js';
+import { UsersModule } from './users/users.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -17,6 +19,8 @@ import { BreedsModule } from './breeds/breeds.module.js';
     }),
     CatsModule,
     BreedsModule,
+    UsersModule,
+    AuthModule,
   ],
   controllers: [],
   providers: [],
