@@ -1,4 +1,5 @@
 import { Column, DeleteDateColumn, Entity } from 'typeorm';
+import { ERole } from '../../shared/enums/roles.enum.js';
 
 @Entity({ name: 'users' })
 export class User {
@@ -14,8 +15,8 @@ export class User {
   @Column()
   password: string;
 
-  @Column({ default: 'user' })
-  rol: string;
+  @Column({ default: ERole.USER })
+  role: ERole;
 
   @DeleteDateColumn()
   deleteDate: Date;

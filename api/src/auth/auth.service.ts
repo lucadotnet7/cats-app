@@ -11,6 +11,9 @@ import { LoginDto } from './dto/login.dto.js';
 import { CreateUserDto } from '../users/dto/create-user.dto.js';
 import { User } from '../users/entities/user.entity.js';
 import { JwtService } from '@nestjs/jwt';
+import { LoginResponse } from './types/responses/login.response.js';
+import { UserRequest } from './types/common/request.js';
+import { ERole } from '../shared/enums/roles.enum.js';
 
 @Injectable()
 export class AuthService {
@@ -35,7 +38,7 @@ export class AuthService {
     });
   }
 
-  async login(loginDto: LoginDto) {
+  async login(loginDto: LoginDto): Promise<LoginResponse> {
     const userExists = await this.usersService.findOneByEmail(loginDto.email);
 
     if (!userExists)
@@ -44,13 +47,23 @@ export class AuthService {
     if (!(await bcryptjs.compare(loginDto.password, userExists.password)))
       throw new UnauthorizedException('Los datos ingresados no son válidos.');
 
-    const payload = { email: userExists.email, role: userExists.rol };
+    const payload = { email: userExists.email, role: userExists.role };
 
     const token = await this.jwtService.signAsync(payload);
 
     return {
       email: userExists.email,
-      token,
+      role: userExists.role as ERole,
+      accessToken: token,
     };
+  }
+
+  async getUserProfile({ email, role }: UserRequest): Promise<User | null> {
+    if (role !== ERole.ADMIN)
+      throw new UnauthorizedException(
+        'No tienes permisos para acceder a este recurso.',
+      );
+
+    return this.usersService.findOneByEmail(email);
   }
 }

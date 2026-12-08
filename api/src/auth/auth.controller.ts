@@ -1,9 +1,11 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
-import { AuthGuard } from './guards/auth.guard.js';
-import type { Request } from 'express';
+import { LoginResponse } from './types/responses/login.response.js';
+import type { RequestWithUser } from './types/common/request.js';
+import { ERole } from '../shared/enums/roles.enum.js';
+import { Auth } from '../shared/decorators/auth.decorator.js';
 
 @Controller('auth')
 export class AuthController {
@@ -15,16 +17,17 @@ export class AuthController {
   }
 
   @Post('login')
-  login(@Body() loginDto: LoginDto) {
-    return this.authService.login(loginDto);
+  async login(@Body() loginDto: LoginDto): Promise<LoginResponse> {
+    return await this.authService.login(loginDto);
   }
 
   @Get('profile')
-  @UseGuards(AuthGuard)
-  // funciona porque extendí el tipo Request de express para que tenga la propiedad user
-  profile(@Req() req: Request): { email: string; role: string } | string {
-    if (!req.user) return '';
+  @Auth(ERole.ADMIN)
+  async profile(@Req() req: RequestWithUser) {
+    const user = await this.authService.getUserProfile(req.user!);
 
-    return { email: req.user?.email, role: req.user?.role };
+    if (!user) return '';
+
+    return { email: user.email, name: user.name, role: user.role };
   }
 }
